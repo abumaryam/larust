@@ -2,7 +2,7 @@ use laravel::auth::{Authenticate, RedirectIfAuthenticated};
 use laravel::http::middleware::PreventRequestForgery;
 use laravel::prelude::*;
 
-use crate::http::handlers::{categories, dashboard, hello, sessions, welcome};
+use crate::http::handlers::{categories, dashboard, hello, posts, sessions, welcome};
 
 pub fn routes(route: &mut Router) {
     route.get("/", welcome::show);
@@ -25,7 +25,12 @@ pub fn routes(route: &mut Router) {
             route.put("/categories/{category}", categories::update);
             route.delete("/categories/{category}", categories::destroy);
 
-            route.inertia("/posts", "Admin/Posts/Index");
+            route.get("/posts", posts::index);
+            route.get("/posts/create", posts::create);
+            route.post("/posts", posts::store);
+            route.get("/posts/{post}/edit", posts::edit);
+            route.put("/posts/{post}", posts::update);
+            route.delete("/posts/{post}", posts::destroy);
             route.inertia("/profile", "Admin/Profile");
         });
     });
