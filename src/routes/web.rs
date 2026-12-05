@@ -18,7 +18,7 @@ pub fn routes(route: &mut Router) {
 
         route.prefix("/admin").group(|route| {
             route.get("/", dashboard::show);
-            route.get("/dashboard", dashboard::show);
+            route.redirect("/dashboard", "/admin");
 
             route.get("/categories", categories::index);
             route.post("/categories", categories::store);

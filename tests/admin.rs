@@ -46,11 +46,7 @@ async fn authenticated_users_can_access_admin_pages(app: Application) -> laravel
     app.get("/admin/dashboard")
         .acting_as(&user)
         .await
-        .assert_ok()
-        .assert_inertia()
-        .component("Admin/Dashboard")
-        .equals("postsCount", 1)
-        .equals("categoriesCount", 2);
+        .assert_redirect_to("/admin");
 
     app.get("/admin/categories")
         .acting_as(&user)
