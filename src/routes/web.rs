@@ -18,7 +18,7 @@ pub fn routes(route: &mut Router) {
 
         route.prefix("/admin").group(|route| {
             route.get("/", dashboard::show);
-            route.inertia("/dashboard", "Admin/Dashboard");
+            route.get("/dashboard", dashboard::show);
 
             route.get("/categories", categories::index);
             route.post("/categories", categories::store);

@@ -1,4 +1,5 @@
-use app::models::User;
+use app::models::{Category, Post, User};
+use laravel::model::create;
 use laravel::testing::prelude::*;
 
 #[laravel::test]
@@ -17,6 +18,20 @@ async fn guests_are_redirected_from_admin_pages_to_login(app: Application) {
 #[laravel::test]
 async fn authenticated_users_can_access_admin_pages(app: Application) -> laravel::Result<()> {
     let user = User::factory().create().await?;
+    let category = create!(Category {
+        category_name: "Teknologi",
+    })
+    .await?;
+    create!(Category {
+        category_name: "Tutorial",
+    })
+    .await?;
+    create!(Post {
+        category_id: category.id,
+        title: "Post Pertama",
+        content: "<p>Konten</p>",
+    })
+    .await?;
 
     app.get("/admin")
         .acting_as(&user)
@@ -24,7 +39,18 @@ async fn authenticated_users_can_access_admin_pages(app: Application) -> laravel
         .assert_ok()
         .assert_inertia()
         .component("Admin/Dashboard")
-        .equals("auth.user.name", user.name.as_str());
+        .equals("auth.user.name", user.name.as_str())
+        .equals("postsCount", 1)
+        .equals("categoriesCount", 2);
+
+    app.get("/admin/dashboard")
+        .acting_as(&user)
+        .await
+        .assert_ok()
+        .assert_inertia()
+        .component("Admin/Dashboard")
+        .equals("postsCount", 1)
+        .equals("categoriesCount", 2);
 
     app.get("/admin/categories")
         .acting_as(&user)
